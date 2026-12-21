@@ -1,7 +1,7 @@
 # BNVC 1.0 Public Demo
 
 A static, fictional-data preview of the BNVC hackathon check-in dashboard.
-Changes are held in the current browser session and disappear on refresh.
+Demo changes are saved in the current browser on this device.
 The demo supports sample registration, CSV import, QR pass downloads,
 camera/image scanning, simulated check-in and CSV export.
 
@@ -10,3 +10,4 @@ staff sign-in, or production verification. The private Python application
 is maintained separately.
 
 Third-party libraries and their licenses are included alongside the site.
+

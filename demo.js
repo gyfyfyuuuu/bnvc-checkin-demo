@@ -19,12 +19,25 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cats=['Web Development','AI & Machine Learning','Robotics','UI/UX Design'];
 function seed(){return Array.from({length:48},(_,i)=>({id:'DEMO-'+String(i+1).padStart(3,'0'),name:'Demo Participant '+String(i+1).padStart(2,'0'),email:'demo'+(i+1)+'@example.com',category:cats[i%4],status:'registered',checked_at:i<18?new Date(Date.now()-(i+1)*180000).toISOString():null}))}
-let rows=seed(),view='overview',stream=null,frame=0,toastTimer;
+const storageKey='bnvc-public-demo-v2';
+function loadRows(){
+ try{let saved=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(saved)&&saved.every(p=>p&&['id','name','email','category','status'].every(k=>typeof p[k]==='string')))return saved}catch{}
+ return seed();
+}
+let rows=loadRows(),view='overview',stream=null,frame=0,toastTimer,confirmCallback=null;
+function saveRows(){try{localStorage.setItem(storageKey,JSON.stringify(rows))}catch{toast('Browser storage unavailable. Changes may be lost on refresh.')}}
+function confirmAction(title,message,action){
+ $('#confirm-title').textContent=title;$('#confirm-message').textContent=message;confirmCallback=action;$('#confirm-dialog').showModal();
+}
+$('#confirm-cancel').onclick=()=>{$('#confirm-dialog').close();confirmCallback=null};
+$('#confirm-action').onclick=()=>{let action=confirmCallback;confirmCallback=null;$('#confirm-dialog').close();if(action)action()};
+$('#confirm-dialog').onclose=()=>{confirmCallback=null};
 function toast(m){let e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.hidden=true,3200)}
 function tm(v,full=false){return v?new Intl.DateTimeFormat('en-PK',{timeZone:'Asia/Karachi',...(full?{month:'short',day:'numeric'}:{}),hour:'2-digit',minute:'2-digit'}).format(new Date(v)):'—'}
 function person(p){return '<div class="person"><div class="avatar">DP</div><div><strong>'+esc(p.name)+'</strong><small>'+esc(p.id)+'</small></div></div>'}
 function metric(n,v,i){return '<div class="metric"><div class="metric-top"><div class="metric-icon">'+icon(i)+'</div></div><div class="metric-value">'+v+'</div><div class="metric-label">'+n+'</div></div>'}
 function render(){
+ saveRows();
  const reg=rows.filter(p=>p.status==='registered'), checked=reg.filter(p=>p.checked_at).sort((a,b)=>new Date(b.checked_at)-new Date(a.checked_at));
  const m=metric('Registered',reg.length,'users')+metric('Checked in',checked.length,'check')+metric('Remaining',reg.length-checked.length,'clock')+metric('Check-in rate',(reg.length?Math.round(100*checked.length/reg.length):0)+'%','percent');
  $('#metrics').innerHTML=m;$('#report-metrics').innerHTML=m;
@@ -42,9 +55,9 @@ function roster(){
  $('#remove-all').disabled=!rows.length;
  $('#roster').innerHTML=filtered.map(p=>'<tr><td>'+person(p)+'</td><td>'+esc(p.category)+'</td><td><span class="status '+(p.checked_at?'verified':'pending')+'">'+(p.checked_at?'Verified · Checked in':'Not verified')+'</span></td><td><button class="text-btn pass" data-id="'+esc(p.id)+'">'+icon('download')+' Pass</button></td><td><button class="remove-btn" data-id="'+esc(p.id)+'">Remove</button></td></tr>').join('')||'<tr><td colspan="5">No matching records.</td></tr>';
  document.querySelectorAll('.pass').forEach(e=>e.onclick=()=>downloadPass(e.dataset.id));
- document.querySelectorAll('.remove-btn').forEach(e=>e.onclick=()=>{if(confirm('Remove this demo record?')){rows=rows.filter(p=>p.id!==e.dataset.id);render();toast('Demo record removed')}});
+ document.querySelectorAll('.remove-btn[data-id]').forEach(e=>e.onclick=()=>confirmAction('Remove participant','Remove this demo participant and their check-in?',()=>{rows=rows.filter(p=>p.id!==e.dataset.id);render();toast('Demo record removed')}));
 }
-$('#remove-all').onclick=()=>{if(rows.length&&confirm('Remove all '+rows.length+' demo participants and their check-ins?')){rows=[];render();toast('All demo participants removed')}};
+$('#remove-all').onclick=()=>{if(rows.length)confirmAction('Remove all participants','Remove all '+rows.length+' demo participants and their check-ins? This cannot be undone.',()=>{rows=[];render();toast('All demo participants removed')})};
 function downloadPass(id){const qr=qrcode(0,'M');qr.addData('BNVC-DEMO:'+id);qr.make();const a=document.createElement('a');a.href=qr.createDataURL(5,4);a.download=id+'-demo-pass.gif';a.click()}
 function check(value){const p=value?.startsWith('BNVC-DEMO:')?rows.find(p=>p.id===value.slice(10)&&p.status==='registered'):null;
  let result=!p?'INVALID QR CODE':p.checked_at?'ALREADY CHECKED IN':'ENTRY ALLOWED';
@@ -69,6 +82,6 @@ function decode(img,w,h){canvas.width=w;canvas.height=h;ctx.drawImage(img,0,0,w,
 function stop(){cancelAnimationFrame(frame);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#video').srcObject=null;$('#video').classList.remove('playing');$('#camera-placeholder').hidden=false;$('#camera-btn').innerHTML=icon('scan')+' Start camera'}
 $('#camera-btn').onclick=async()=>{if(stream){stop();return}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});let v=$('#video');v.srcObject=stream;v.classList.add('playing');await v.play();$('#camera-placeholder').hidden=true;$('#camera-btn').innerHTML=icon('scan')+' Stop camera';let lastScan=0;function loop(now){if(!stream)return;if(now-lastScan>=250&&v.videoWidth){lastScan=now;let w=Math.min(v.videoWidth,640),h=Math.round(w*v.videoHeight/v.videoWidth),code=decode(v,w,h);if(code){stop();check(code);return}}frame=requestAnimationFrame(loop)}frame=requestAnimationFrame(loop)}catch(err){stop();toast('Camera unavailable. Upload a sample QR instead.')}};
 $('#image-btn').onclick=()=>$('#qr-file').click();$('#qr-file').onchange=async e=>{let f=e.target.files[0];if(!f)return;stop();try{let b=await createImageBitmap(f);let code=decode(b,b.width,b.height);b.close();check(code)}catch(err){toast('Unable to read image')}e.target.value=''};
-function reset(){if(confirm('Reset all demo changes?')){stop();rows=seed();render();navigate('overview');toast('Demo reset')}}
+function reset(){confirmAction('Reset demo','Replace your changes with the original fictional sample records?',()=>{stop();rows=seed();render();navigate('overview');toast('Demo reset')})}
 $('#logout').onclick=reset;$('#mobile-logout').onclick=reset;
 render();

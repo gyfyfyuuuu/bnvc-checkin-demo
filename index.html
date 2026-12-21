@@ -86,4 +86,6 @@
   <div class="actions"><button type="button" class="secondary close">Cancel</button><button class="primary">Import records</button></div></form></dialog>
 <input type="file" id="qr-file" accept="image/*" hidden>
 <div id="toast" role="status" hidden></div>
-<script src="./qrcode.js"></script><script src="./jsQR.js"></script><script src="./demo.js?v=2"></script></body></html>
+<dialog id="confirm-dialog"><h2 id="confirm-title">Confirm removal</h2>
+<p id="confirm-message"></p><div class="actions"><button class="secondary" id="confirm-cancel">Cancel</button>
+<button class="remove-btn" id="confirm-action">Confirm</button></div></dialog><script src="./qrcode.js"></script><script src="./jsQR.js"></script><script src="./demo.js?v=3"></script></body></html>
