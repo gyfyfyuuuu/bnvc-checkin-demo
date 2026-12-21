@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BNVC 1.0 · Public Demo</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./style.css"></head><body>
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark"><svg viewBox="0 0 40 40" fill="none"><path d="M8 10h15l9 6-9 5H8V10Zm0 11h15l9 5-9 5H8V21Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></div>
+    <div><strong>BNVC <span>1.0</span></strong><small>HACKATHON OPS</small></div></div>
+  <div class="side-label">WORKSPACE</div>
+  <nav aria-label="Workspace">
+    <button class="nav active" data-view="overview"><i data-icon="grid"></i>Overview</button>
+    <button class="nav" data-view="participants"><i data-icon="users"></i>Participants</button>
+    <button class="nav" data-view="checkin"><i data-icon="scan"></i>QR Check-in</button>
+    <button class="nav" data-view="reports"><i data-icon="chart"></i>Attendance</button>
+  </nav>
+  <div class="side-bottom">
+    <div class="event-box"><div class="side-label">CURRENT EVENT</div><strong>BNVC 1.0</strong><p>Beaconhouse Notion of<br>Vertex Chronicles</p><span class="event-live"><b></b> Event workspace</span></div>
+  <div class="staff"><div class="staff-avatar" id="account-avatar">MA</div><div><strong id="account-name">Demo operator</strong><small>Public demo</small></div><button id="logout" title="Reset demo" aria-label="Reset demo"><i data-icon="logout"></i></button></div>
+  </div>
+</aside>
+<main>
+  <header class="topbar"><div class="crumb"><span>Workspace</span><i data-icon="chevron"></i><strong id="crumb">Overview</strong></div>
+    <div class="top-right"><span class="live-pill"><b></b> Demo mode</span><span class="top-divider"></span><span id="date"></span><button id="mobile-logout" class="secondary">Reset demo</button></div></header>
+  <div class="content"><div class="demo-warning">Public demo · Fictional data only. Changes stay in this browser.</div>
+    
+    <section id="overview" class="view">
+      <div class="page-heading"><div><div class="eyebrow">EVENT OPERATIONS</div><h1>Event overview</h1><p>Monitor registrations and gate activity in one place.</p></div>
+        <button class="secondary" id="refresh"><i data-icon="refresh"></i> Refresh</button></div>
+      <div class="hero">
+        <div class="hero-copy"><div class="hero-tag"><span></span> BNVC 1.0 HACKATHON</div>
+          <h2>Check-in control room</h2><p>Verify entry passes and keep your event moving.</p>
+          <button class="primary" data-go="checkin"><i data-icon="scan"></i> Open QR scanner <i data-icon="arrow"></i></button></div>
+        <svg class="hero-art" viewBox="0 0 420 240" aria-hidden="true">
+          <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#83cfb7" opacity=".45"/></pattern></defs>
+          <rect width="420" height="240" fill="url(#dots)"/>
+          <g fill="none" stroke="#63bca4" opacity=".48"><ellipse cx="233" cy="120" rx="175" ry="81" transform="rotate(-20 233 120)"/><ellipse cx="233" cy="120" rx="152" ry="65" transform="rotate(-20 233 120)"/><ellipse cx="233" cy="120" rx="198" ry="99" transform="rotate(-20 233 120)"/></g>
+          <g transform="translate(151 24) rotate(-12 70 91)">
+            <rect x="7" y="8" width="142" height="188" rx="13" fill="#082f2d" stroke="#5bb69f"/>
+            <rect width="142" height="188" rx="13" fill="#d4f9a4"/>
+            <path d="M0 34h142" stroke="#76aa5f" stroke-dasharray="4 4"/>
+            <text x="15" y="22" font-size="11" font-weight="800" fill="#194536" letter-spacing="1.5">BNVC / PASS</text>
+            <g transform="translate(26 48)" fill="#194536">
+              <path d="M0 0h30v30H0z M6 6v18h18V6z M11 11h8v8h-8z M48 0h30v30H48z M54 6v18h18V6z M59 11h8v8h-8z M0 48h30v30H0z M6 54v18h18V54z M11 59h8v8h-8z" fill-rule="evenodd"/>
+              <path d="M36 0h6v12h-6z M36 18h6v18h-6z M0 36h18v6H0z M24 36h18v6H24z M48 36h12v12H48z M66 36h12v6H66z M36 48h12v12H36z M54 54h12v12H54z M72 48h6v18h-6z M36 66h12v12H36z M60 72h18v6H60z"/>
+            </g>
+            <path d="M16 145h110" stroke="#76aa5f"/><rect x="16" y="154" width="72" height="5" rx="2" fill="#497b51"/><rect x="16" y="165" width="46" height="4" rx="2" fill="#78a46a"/>
+          </g>
+          <g fill="none" stroke="#c7f899" stroke-width="2"><path d="M109 65v-12h13 M314 149v13h-13"/></g>
+          <circle cx="347" cy="67" r="4" fill="#c7f899"/><circle cx="97" cy="173" r="3" fill="#c7f899"/>
+        </svg>
+      </div>
+      <div class="section-title"><h2>Live metrics</h2><span>Registration snapshot</span></div>
+      <div id="metrics" class="metrics"></div>
+      <div class="lower">
+        <div class="panel activity"><div class="panel-head"><div><h2>Recent check-ins</h2><p>Latest activity at the gate</p></div><button class="text-btn" data-go="reports">View report <i data-icon="arrow"></i></button></div>
+          <div class="table-wrap"><table><thead><tr><th>PARTICIPANT</th><th>CATEGORY</th><th>TIME</th></tr></thead><tbody id="recent"></tbody></table></div></div>
+        <div class="panel distribution"><div class="panel-head"><div><h2>By category</h2><p>Registered participants</p></div><div class="mini-icon"><i data-icon="chart"></i></div></div><div id="categories"></div></div>
+      </div>
+    </section>
+    <section id="participants" class="view" hidden>
+      <div class="page-heading"><div><div class="eyebrow">REGISTRATION</div><h1>Participants</h1><p>Manage your event roster and entry passes.</p></div>
+      <div class="actions"><button class="secondary" id="import-btn"><i data-icon="upload"></i> Import</button><button class="primary" id="add-btn"><i data-icon="plus"></i> Add participant</button></div></div>
+      <div class="panel roster"><div class="panel-head"><div><h2>Participant roster</h2><p id="roster-count"></p></div><input id="search" placeholder="Search name, ID or email" aria-label="Search participants"></div>
+      <div class="table-wrap"><table><thead><tr><th>PARTICIPANT</th><th>CATEGORY</th><th>STATUS</th><th>PASS</th><th id="manage-heading" hidden>MANAGE</th></tr></thead><tbody id="roster"></tbody></table></div></div>
+    </section>
+    <section id="checkin" class="view" hidden>
+      <div class="page-heading"><div><div class="eyebrow">GATE OPERATIONS</div><h1>QR check-in</h1><p>Scan an entry pass to verify and record attendance.</p></div></div>
+      <div class="scan-layout"><div class="panel scanner-panel"><h2>Camera scanner</h2><p>Use your device camera or upload a QR image.</p>
+        <div class="camera"><video id="video" playsinline muted></video><div id="camera-placeholder"><i data-icon="scan"></i><span>Camera preview</span></div><div class="scan-frame"></div></div>
+        <div class="actions"><button class="primary" id="camera-btn"><i data-icon="scan"></i> Start camera</button><button class="secondary" id="image-btn"><i data-icon="upload"></i> Upload QR image</button></div>
+      </div><div class="panel result-panel"><h2>Verification result</h2><label>Try a fictional pass<select id="demo-select"></select></label><button id="demo-check" class="secondary">Check in sample</button><div id="result" class="empty-result">Waiting for a QR scan.</div></div></div>
+    </section>
+    <section id="reports" class="view" hidden>
+      <div class="page-heading"><div><div class="eyebrow">ATTENDANCE</div><h1>Attendance report</h1><p>Review gate records and export the full roster.</p></div><a class="primary" href="#" id="export-demo"><i data-icon="download"></i> Export CSV</a></div>
+      <div id="report-metrics" class="metrics"></div><div class="panel roster"><div class="panel-head"><h2>Check-in records</h2></div><div class="table-wrap"><table><thead><tr><th>PARTICIPANT</th><th>CATEGORY</th><th>CHECKED IN</th></tr></thead><tbody id="report-rows"></tbody></table></div></div>
+    </section>
+    <footer>BNVC 1.0 <span>·</span> Event operations workspace</footer>
+  </div>
+</main>
+<dialog id="add-dialog"><form id="add-form"><h2>Add participant</h2><p>Create a registration and unique entry pass.</p>
+  <label>Participant ID<input name="id" required maxlength="64" placeholder="BNVC-049"></label>
+  <label>Full name<input name="name" required maxlength="160"></label>
+  <label>Email<input name="email" type="email" required maxlength="254"></label>
+  <label>Category<input name="category" required maxlength="100" placeholder="Web Development"></label>
+  <label>Status<select name="status"><option value="registered">Registered</option><option value="pending">Pending</option><option value="cancelled">Cancelled</option></select></label>
+  <div class="actions"><button type="button" class="secondary close">Cancel</button><button class="primary">Save participant</button></div></form></dialog>
+<dialog id="import-dialog"><form id="import-form"><h2>Import participants</h2><p>Upload a CSV or XLSX file with columns id, name, email, category and optional status.</p>
+  <a href="./participants-template.csv" download>Download CSV template</a>
+  <label>File<input type="file" name="file" accept=".csv,.xlsx" required></label>
+  <div class="actions"><button type="button" class="secondary close">Cancel</button><button class="primary">Import records</button></div></form></dialog>
+<input type="file" id="qr-file" accept="image/*" hidden>
+<div id="toast" role="status" hidden></div>
+<script src="./qrcode.js"></script><script src="./jsQR.js"></script><script src="./demo.js"></script></body></html>
