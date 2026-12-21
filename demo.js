@@ -39,10 +39,12 @@ function render(){
 function roster(){
  const q=$('#search').value.toLowerCase(), filtered=rows.filter(p=>[p.name,p.id,p.email,p.category].some(v=>v.toLowerCase().includes(q)));
  $('#roster-count').textContent=filtered.length+' of '+rows.length+' demo records';$('#manage-heading').hidden=false;
- $('#roster').innerHTML=filtered.map(p=>'<tr><td>'+person(p)+'</td><td>'+esc(p.category)+'</td><td><span class="status">'+esc(p.checked_at?'Checked in':p.status)+'</span></td><td><button class="text-btn pass" data-id="'+esc(p.id)+'">'+icon('download')+' Pass</button></td><td><button class="remove-btn" data-id="'+esc(p.id)+'">Remove</button></td></tr>').join('')||'<tr><td colspan="5">No matching records.</td></tr>';
+ $('#remove-all').disabled=!rows.length;
+ $('#roster').innerHTML=filtered.map(p=>'<tr><td>'+person(p)+'</td><td>'+esc(p.category)+'</td><td><span class="status '+(p.checked_at?'verified':'pending')+'">'+(p.checked_at?'Verified · Checked in':'Not verified')+'</span></td><td><button class="text-btn pass" data-id="'+esc(p.id)+'">'+icon('download')+' Pass</button></td><td><button class="remove-btn" data-id="'+esc(p.id)+'">Remove</button></td></tr>').join('')||'<tr><td colspan="5">No matching records.</td></tr>';
  document.querySelectorAll('.pass').forEach(e=>e.onclick=()=>downloadPass(e.dataset.id));
  document.querySelectorAll('.remove-btn').forEach(e=>e.onclick=()=>{if(confirm('Remove this demo record?')){rows=rows.filter(p=>p.id!==e.dataset.id);render();toast('Demo record removed')}});
 }
+$('#remove-all').onclick=()=>{if(rows.length&&confirm('Remove all '+rows.length+' demo participants and their check-ins?')){rows=[];render();toast('All demo participants removed')}};
 function downloadPass(id){const qr=qrcode(0,'M');qr.addData('BNVC-DEMO:'+id);qr.make();const a=document.createElement('a');a.href=qr.createDataURL(5,4);a.download=id+'-demo-pass.gif';a.click()}
 function check(value){const p=value?.startsWith('BNVC-DEMO:')?rows.find(p=>p.id===value.slice(10)&&p.status==='registered'):null;
  let result=!p?'INVALID QR CODE':p.checked_at?'ALREADY CHECKED IN':'ENTRY ALLOWED';
@@ -65,7 +67,7 @@ $('#demo-check').onclick=()=>check('BNVC-DEMO:'+$('#demo-select').value);
 const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
 function decode(img,w,h){canvas.width=w;canvas.height=h;ctx.drawImage(img,0,0,w,h);return jsQR(ctx.getImageData(0,0,w,h).data,w,h)?.data}
 function stop(){cancelAnimationFrame(frame);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#video').srcObject=null;$('#video').classList.remove('playing');$('#camera-placeholder').hidden=false;$('#camera-btn').innerHTML=icon('scan')+' Start camera'}
-$('#camera-btn').onclick=async()=>{if(stream){stop();return}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});let v=$('#video');v.srcObject=stream;v.classList.add('playing');await v.play();$('#camera-placeholder').hidden=true;$('#camera-btn').innerHTML=icon('scan')+' Stop camera';function loop(){if(!stream)return;let code=v.videoWidth&&decode(v,Math.min(v.videoWidth,800),Math.round(Math.min(v.videoWidth,800)*v.videoHeight/v.videoWidth));if(code){stop();check(code)}else frame=requestAnimationFrame(loop)}loop()}catch(err){stop();toast('Camera unavailable. Upload a sample QR instead.')}};
+$('#camera-btn').onclick=async()=>{if(stream){stop();return}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});let v=$('#video');v.srcObject=stream;v.classList.add('playing');await v.play();$('#camera-placeholder').hidden=true;$('#camera-btn').innerHTML=icon('scan')+' Stop camera';let lastScan=0;function loop(now){if(!stream)return;if(now-lastScan>=250&&v.videoWidth){lastScan=now;let w=Math.min(v.videoWidth,640),h=Math.round(w*v.videoHeight/v.videoWidth),code=decode(v,w,h);if(code){stop();check(code);return}}frame=requestAnimationFrame(loop)}frame=requestAnimationFrame(loop)}catch(err){stop();toast('Camera unavailable. Upload a sample QR instead.')}};
 $('#image-btn').onclick=()=>$('#qr-file').click();$('#qr-file').onchange=async e=>{let f=e.target.files[0];if(!f)return;stop();try{let b=await createImageBitmap(f);let code=decode(b,b.width,b.height);b.close();check(code)}catch(err){toast('Unable to read image')}e.target.value=''};
 function reset(){if(confirm('Reset all demo changes?')){stop();rows=seed();render();navigate('overview');toast('Demo reset')}}
 $('#logout').onclick=reset;$('#mobile-logout').onclick=reset;

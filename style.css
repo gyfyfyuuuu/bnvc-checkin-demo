@@ -25,3 +25,4 @@ dialog{border:1px solid var(--line);border-radius:16px;width:min(440px,92vw);col
 @media(max-width:720px){#mobile-logout{display:inline-flex;padding:5px 8px;font-size:11px}}
 
 .demo-warning{background:#fff0d6;color:#754b0c;border:1px solid #ecd3a5;padding:11px 15px;border-radius:10px;margin-bottom:18px;font-size:13px}
+.account-link{text-decoration:none}.login-card .actions{margin-top:16px}.login-card .account-note{margin:15px 0;color:var(--muted);font-size:12px}.login-card input{width:100%}#remove-all:disabled{opacity:.45;cursor:default}
